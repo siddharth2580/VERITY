@@ -1,0 +1,4 @@
+fn main() -> Int {
+    let count: Int = true;
+    return count;
+}
