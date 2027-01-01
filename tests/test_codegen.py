@@ -14,9 +14,10 @@ def gen(src):
 def test_codegen_has_main():
     ir = gen("fn main() -> Int { return 42; }")
     assert "define i32 @main" in ir
-    assert "ret i32 42" in ir
+    assert "define i64 @vty.main" in ir
+    assert "ret i64 42" in ir
 
 
 def test_codegen_add():
     ir = gen("fn main() -> Int { let x: Int = 1 + 2; return x; }")
-    assert "add i32" in ir
+    assert "add i64" in ir

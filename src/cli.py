@@ -3,8 +3,10 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import sysconfig
 
 from .lexer import tokenize
 from .parser import Parser
@@ -12,7 +14,19 @@ from .type_checker import TypeChecker
 from .diagnostics import DiagnosticBag
 from .llvm_codegen import LLVMCodegen
 
-CLANG = r"C:\Users\ss\AppData\Local\Python\pythoncore-3.15-64\Scripts\clang-tool-chain-c.exe"
+
+
+def _find_clang():
+    """VERITY_CLANG, then clang-tool-chain (also if not on PATH), then clang."""
+    wrapper = os.path.join(sysconfig.get_path("scripts"), "clang-tool-chain-c.exe")
+    return (os.environ.get("VERITY_CLANG")
+            or shutil.which("clang-tool-chain-c")
+            or (wrapper if os.path.exists(wrapper) else None)
+            or shutil.which("clang") or "clang")
+
+
+CLANG = _find_clang()
+VERSION = "1.1"  # part of the cache key, so old results are not reused
 CACHE_DIR = ".verity_cache"
 
 
@@ -25,7 +39,7 @@ def _cache_path(path):
 def run_check(path, as_json=False):
     with open(path, "r", encoding="utf-8") as f:
         src = f.read()
-    src_hash = hashlib.sha256(src.encode()).hexdigest()
+    src_hash = hashlib.sha256((VERSION + src).encode()).hexdigest()
     cpath = _cache_path(path)
 
     cached = None

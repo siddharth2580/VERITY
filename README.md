@@ -1,5 +1,3 @@
-> **A Product by Siddharth Production** — https://siddharthproduction.vercel.app/
-
 # VERITY
 
 **Truth in code: strict checking, clear errors, no silent failures.**
@@ -18,13 +16,14 @@ native executable → tests.
 
 1. Python 3.10+
 2. Clang/LLVM via `clang-tool-chain` + `zccache`
-3. Commands:
+3. Tests need `py -m pip install pytest llvmlite`
+4. Commands:
    py -m src.cli check examples/hello.vty --format json
    py -m src.cli check examples/invalid_type.vty --format json
    py -m src.cli build examples/safe_divide.vty
    .\examples\safe_divide.exe
    py -m pytest tests -q
-4. Or run `.\demo.ps1` for the full demo.
+5. Or run `.\demo.ps1` for the full demo.
 
 ## Docs
 

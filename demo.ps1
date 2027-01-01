@@ -1,19 +1,27 @@
-Write-Host "A Product by Siddharth Production"
-Write-Host ""
-Write-Host "=== VERITY DEMO ==="
-Write-Host ""
-Write-Host "1) Check valid program:"
+# VERITY demo script
+function Step($title) {
+    Write-Host ""
+    Write-Host "=== $title ===" -ForegroundColor Cyan
+}
+
+Write-Host "VERITY - A Product by Siddharth Production"
+
+Step "1) Check a valid program"
 py -m src.cli check examples/hello.vty --format json
-Write-Host ""
-Write-Host "2) Check invalid program (should fail):"
+
+Step "2) Check an invalid program (an error is expected)"
 py -m src.cli check examples/invalid_type.vty --format json
-Write-Host ""
-Write-Host "3) Build native executable:"
+
+Step "3) Build a native executable"
 py -m src.cli build examples/safe_divide.vty
-Write-Host ""
-Write-Host "4) Run native executable:"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Build failed, demo stopped." -ForegroundColor Red
+    exit 1
+}
+
+Step "4) Run it (expected exit code: 5)"
 .\examples\safe_divide.exe
 Write-Host "Exit code: $LASTEXITCODE"
-Write-Host ""
-Write-Host "5) Run test suite:"
+
+Step "5) Run the test suite"
 py -m pytest tests -q

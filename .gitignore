@@ -1,10 +1,6 @@
-git init
-@'
 __pycache__/
 *.pyc
+.pytest_cache/
 .verity_cache/
 *.exe
 *.ll
-'@ | Set-Content .gitignore -Encoding UTF8
-git add .
-git status

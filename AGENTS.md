@@ -1,33 +1,35 @@
-# AGENTS.md — Instructions for Coding Agents
+# AGENTS.md: Instructions for Coding Agents
 
-You are working on VERITY, an experimental AI-native language.
-Follow these rules strictly.
+You are writing code in VERITY, an experimental AI-native language.
+`LANGUAGE_SPEC.md` is the source of truth.
 
-## Language
+## Workflow
 
-- File extension: `.vty`
-- Types: `Int`, `Bool`
-- Only top-level functions: `fn name(a: Int) -> Int { ... }`
-- Entry point: `fn main() -> Int`
-- Allowed statements: `let`, `return`, `require`, `assert`, `if/else`
-- Allowed expressions: int/bool literals, identifiers, `+ - * /`,
-  comparisons, `&& || !`, function calls, parentheses
+1. Write the `.vty` file.
+2. Run `check` with JSON output.
+3. Fix each diagnostic using `code`, `line`, `column` and `hint`.
+4. Repeat until `ok` is `true`, then `build`, run and test.
 
 ## Commands
 
-- Check: `py -m src.cli check <file>.vty --format json`
-- Build: `py -m src.cli build <file>.vty`
-- Tests: `py -m pytest tests -q`
+| Task  | Command                                        |
+| ----- | ---------------------------------------------- |
+| Check | `py -m src.cli check <file>.vty --format json` |
+| Build | `py -m src.cli build <file>.vty`               |
+| Tests | `py -m pytest tests -q`                        |
 
-## Rules for you (agent)
+## Language summary
 
-1. Always run `check` before claiming code is valid.
-2. Read JSON diagnostics: use `code`, `line`, `column`, `hint`.
-3. Do not invent syntax outside LANGUAGE_SPEC.md.
-4. Never edit the compiler to bypass a failing check.
-5. If a rule cannot be satisfied, report it — do not fake success.
+- Types: `Int`, `Bool`
+- Entry point: `fn main() -> Int`
+- Statements: `let`, `return`, `require`, `assert`, `if/else`, expression
+- Expressions: literals, identifiers, `+ - * /`, comparisons, `&& || !`,
+  calls, parentheses
+- `&&` and `||` do not short-circuit
 
-## Diagnostic JSON shape
+## Rules
 
-{"ok": false, "diagnostics": [{"code": "...", "severity": "error",
-"file": "...", "line": 0, "column": 0, "message": "...", "hint": "..."}]}
+1. Run `check` before claiming code is valid.
+2. Do not invent syntax outside `LANGUAGE_SPEC.md`.
+3. Never edit the compiler to bypass a failing check.
+4. If a requirement cannot be met, report it. Do not fake success.

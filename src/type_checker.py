@@ -109,6 +109,8 @@ class TypeChecker:
 
     def check_expr(self, e) -> Optional[str]:
         if isinstance(e, IntLit):
+            if e.value > 2**63 - 1:
+                self.err("E_INT_RANGE", "Integer does not fit in 64 bits", e)
             return INT
         if isinstance(e, BoolLit):
             return BOOL

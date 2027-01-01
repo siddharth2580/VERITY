@@ -15,3 +15,5 @@
 - Property-based tests: only for selected pure functions; shrinking
   only if the test library supports it.
 - Untrusted generated programs are not sandboxed; use timeouts manually.
+- A failed `require`/`assert`, or an invalid division, stops the program with exit code 1.
+- Tests in `tests/test_run.py` need `pytest` and `llvmlite`.

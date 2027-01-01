@@ -1,89 +1,103 @@
-# VERITY Language Specification (V1)
-
-## 1. Purpose
+# VERITY Language Specification (V1.1)
 
 VERITY is an experimental AI-native language. Its compiler rejects invalid
-programs early and returns structured (JSON) diagnostics that coding agents
-can parse and act on.
+programs early and returns structured diagnostics that coding agents can act on.
 
-## 2. File extension
+## 1. Basics
 
-`.vty`
+| Item            | Rule                       |
+| --------------- | -------------------------- |
+| File extension  | `.vty`                     |
+| Comments        | `// line comment`          |
+| Entry point     | `fn main() -> Int`         |
+| Top-level items | Function declarations only |
 
-## 3. Types (V1)
+## 2. Types
 
-- `Int` — 64-bit signed integer
-- `Bool` — `true` / `false`
+| Type   | Meaning               |
+| ------ | --------------------- |
+| `Int`  | 64-bit signed integer |
+| `Bool` | `true` / `false`      |
 
-## 4. Top-level items
+## 3. Functions
 
-Only function declarations:
+```
+fn name(param: Type, ...) -> Type {
+    <statements>
+}
+```
 
-    fn name(param: Type, ...) -> Type {
-        <statements>
-    }
+The last statement of a function must be `return`.
 
-## 5. Statements
+## 4. Statements
 
-- `let name: Type = <expr>;`
-- `return <expr>;`
-- `require <bool-expr>;` // runtime precondition guard
-- `assert <bool-expr>;` // runtime assertion
-- `if <bool-expr> { ... } else { ... }`
-- expression statement (e.g. function call)
+| Statement                | Purpose                     |
+| ------------------------ | --------------------------- |
+| `let name: Type = expr;` | Declare a variable          |
+| `return expr;`           | Return a value              |
+| `require cond;`          | Runtime precondition        |
+| `assert cond;`           | Runtime assertion           |
+| `if cond { } else { }`   | Branch (`else` is optional) |
+| `expr;`                  | Expression statement        |
 
-## 6. Expressions
+## 5. Expressions
 
-- Integer literals: `0`, `42`
-- Boolean literals: `true`, `false`
-- Identifiers
-- Binary ops: `+ - * /` (Int), `< <= > >= == !=` (Int→Bool), `&& ||` (Bool)
-- Unary: `-` (Int), `!` (Bool)
-- Function calls: `f(a, b)`
-- Parenthesized expressions
+| Kind       | Operators   | Operands -> Result |
+| ---------- | ----------- | ------------------ |
+| Arithmetic | `+ - * /`   | Int -> Int         |
+| Ordering   | `< <= > >=` | Int -> Bool        |
+| Equality   | `== !=`     | same type -> Bool  |
+| Logical    | `&& \|\| !` | Bool -> Bool       |
+| Negation   | `-`         | Int -> Int         |
 
-## 7. Rules / invariants
+Also: integer and boolean literals, identifiers, calls `f(a, b)` and
+parentheses. `&&` and `||` evaluate **both** sides (no short-circuit).
 
-- Type checker rejects type mismatches and unknown names at compile time.
-- `require` checks function preconditions at runtime when the value is not
-  statically known.
-- `assert` checks a condition at runtime; failure aborts the program.
+## 6. Safety rules
 
-## 8. Diagnostics
+- Type mismatches and unknown names are rejected at compile time.
+- `require` and `assert` are checked at runtime.
+- A failed check, division by zero, or overflowing division stops the
+  program with exit code 1.
+- `+ - *` overflow is not checked.
 
-Compiler emits stable JSON:
+## 7. Diagnostics
 
+Output of `check --format json`:
+
+```json
+{
+  "ok": false,
+  "diagnostics": [
     {
-      "ok": false,
-      "diagnostics": [{
-        "code": "E_TYPE_MISMATCH",
-        "severity": "error",
-        "file": "demo.vty",
-        "line": 4,
-        "column": 18,
-        "message": "Expected Int but got Bool",
-        "hint": "Check the expression assigned to `count`."
-      }]
+      "code": "E_TYPE_MISMATCH",
+      "severity": "error",
+      "file": "demo.vty",
+      "line": 4,
+      "column": 18,
+      "message": "Expected Int but got Bool",
+      "hint": "Check the expression assigned to `count`."
     }
+  ]
+}
+```
 
-## 9. Entry point
+## 8. Out of scope (V1)
 
-`fn main() -> Int` is the program entry point.
-
-## 10. Out of scope (V1)
-
-Ownership system, GC, concurrency, generics, modules/imports, optimizer,
+Ownership, GC, concurrency, generics, modules/imports, optimizer,
 package manager, WASM backend, formal verification.
 
-## 11. Example
+## 9. Example
 
-    fn safe_divide(a: Int, b: Int) -> Int {
-        require b != 0;
-        return a / b;
-    }
+```
+fn safe_divide(a: Int, b: Int) -> Int {
+    require b != 0;
+    return a / b;
+}
 
-    fn main() -> Int {
-        let answer: Int = safe_divide(20, 4);
-        assert answer == 5;
-        return answer;
-    }
+fn main() -> Int {
+    let answer: Int = safe_divide(20, 4);
+    assert answer == 5;
+    return answer;
+}
+```
