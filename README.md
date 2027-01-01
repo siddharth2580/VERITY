@@ -42,4 +42,3 @@ formal verification.
 A product by **Siddharth Production**.
 
 Website: https://siddharthproduction.vercel.app/
-GitHub: https://github.com/siddharth2580
